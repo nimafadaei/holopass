@@ -260,7 +260,7 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-bold tracking-tight text-white flex items-center gap-2">
                   <div className={`w-3 h-3 rounded-full bg-current ${currentTheme.accentText} ${currentTheme.accentGlow}`}></div>
-                  PRISM TRANSLATE
+                  HOLOPASS
                 </h1>
                 <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full transition-all duration-300 ${currentTheme.badge}`}>
                   UX ENGINE V2.5
@@ -641,7 +641,7 @@ export default function App() {
                         <span className="font-semibold text-white text-xs">انیمیشن ورود لایه‌های اورلی (Overlay Entrance Animation)</span>
                       </div>
                       <p className="text-[10px] text-gray-400 leading-normal">
-                        کنترل شیوه و انیمیشن ورود کارت‌های ترجمه روی صفحه. بین حالت **محو شدن ساده (Fade-In)** و **لغزش به بالا (Slide-Up)** جابجا شوید.
+                        کنترل شیوه و انیمیشن ورود کارت‌های ترجمه روی صفحه. بین حالت محو شدن ساده (Fade-In) و لغزش به بالا (Slide-Up) جابجا شوید.
                       </p>
                     </div>
                     <div className="flex items-center shrink-0 self-end sm:self-auto gap-1 bg-black/40 p-1 rounded-lg border border-white/5">

@@ -1,110 +1,56 @@
-# HoloPass — Android Screen Translator Sandbox & Developer Blueprint
+# HoloPass
 
-[![Framework - React](https://img.shields.io/badge/Framework-React_18-61DAFB?logo=react&logoColor=black&style=flat-square)](https://react.dev)
-[![Bundler - Vite](https://img.shields.io/badge/Bundler-Vite-646CFF?logo=vite&logoColor=white&style=flat-square)](https://vitejs.dev)
-[![Styling - Tailwind CSS](https://img.shields.io/badge/Styling-Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white&style=flat-square)](https://tailwindcss.com)
-[![Language - TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6?logo=typescript&logoColor=white&style=flat-square)](https://www.typescriptlang.org)
-[![Platform - Android Overlay](https://img.shields.io/badge/Platform-Android_OS-3DDC84?logo=android&logoColor=white&style=flat-square)](https://developer.android.com)
+[![CI](https://github.com/nimafadaei/holopass/actions/workflows/ci.yml/badge.svg)](https://github.com/nimafadaei/holopass/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-An advanced, interactive simulator and developer workspace engineered to showcase **non-intrusive, floating screen-translation overlays** on Android. This project bridges the gap between web-based interactive simulation and native Android development, providing production-grade **Kotlin blueprints** to solve complex system-level overlay touch propagation issues.
+An interactive simulator for one design problem: how a floating screen translator on Android can show its translations without blocking the app underneath.
 
----
+![A simulated phone with translated cards over a web page, next to the overlay controls](docs/screenshot.png)
 
-## 📱 The Core Problem: Touch Blocking & Gestural Pass-Through
+HoloPass is a web demo, not an Android app. The screens and their translations are fixed sample data; nothing is translated live. The interface is mostly in Persian.
 
-When building screen translators, OCR overlays, or heads-up widgets on Android using `WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY`, developers often encounter a critical UX bottleneck:
-> **The Overlay Trap:** Once an overlay layer is rendered on screen to display translated text cardboards, it creates an invisible, full-screen viewport boundary. This blocks touch gestures, preventing users from scrolling games, tapping background buttons, or interacting with the underlying apps (e.g., Google Chrome, active game panels).
+## What you can try
 
-This sandbox is built specifically to demonstrate and solve this challenge through three advanced modes:
+- **Four ways to show a translation:** inline cards, small pins, a side panel, and subtitles under each text
+- **Touch behaviour:** turn `FLAG_NOT_TOUCHABLE` on and off, and highlight the areas that catch or pass touches
+- **Sample screens:** a browser, Android settings, a game, a chat, and a scratchpad for your own text
+- **Languages:** Persian, Spanish, German and Japanese
+- **Appearance:** five themes, two entrance animations and their duration
 
-| Interactive Simulation Mode | Android Architectural Solution | Gesture Pass-Through Profile |
-| :--- | :--- | :--- |
-| **1. Standard Inline Overlay** | `WindowManager.LayoutParams` with default touch absorption. | Taps are entirely captured by the translation cardboards and their backdrops. |
-| **2. Touch Pass-Through (Dynamic Bounds)** | Custom root layout overriding `dispatchTouchEvent` coordinates. | Only taps directly landing on active translation cardboards are captured; all other taps pass through to the background app safely. |
-| **3. FLAG_NOT_TOUCHABLE** | Injecting `FLAG_NOT_TOUCHABLE` into the WindowManager layout. | The overlay becomes 100% transparent to gestures. Taps on translating cards pass straight through to background components. |
+The page also shows Kotlin samples for an accessibility service that reads on-screen text, a draggable floating button, and an overlay layout.
 
----
+## About the Kotlin samples
 
-## ✨ Key Features
+The samples are starting points and have not been built or tested as an Android app. One of them needs care:
 
-- 🖥️ **Full Android Device Simulator**: Test real-world application screens (Messaging UI, RPG Game UI, and Web Browser UI) with mock Persian-to-English translation.
-- 🧬 **Interactive Touch Vector Visualization**: Toggle custom visual debug highlights demonstrating exactly where touches are blocked (blue overlay rectangles) vs. where they pass-through to background elements (green touch indicators).
-- ⚙️ **WindowManager Flags Control Panel**: Instantly toggle `FLAG_NOT_TOUCHABLE` on the simulated device frame to see the immediate effect on gesture propagation.
-- 🎨 **Apple Liquid Glass Dark Theme**: Beautiful, immersive iOS/macOS-style dark translucent UI, crafted utilizing backdrop blurs, crisp borders, and refined transitions.
-- 💻 **Developer Code Hub**: Complete, production-ready Kotlin templates directly copyable for your native Android implementation.
+- `TouchPassThroughLayout` returns `false` from `dispatchTouchEvent` for touches outside the cards. In a full-screen overlay this does **not** hand the touch to the app below, because Android has already chosen the overlay's window as the target.
+- To let touches through, use one small window per card with `FLAG_NOT_TOUCH_MODAL`, or set `FLAG_NOT_TOUCHABLE` on the whole overlay.
+- From Android 12, touches that pass through another app's overlay are blocked if the overlay is too opaque. See [untrusted touch events](https://developer.android.com/about/versions/12/behavior-changes-all#untrusted-touch-events).
 
----
+## Run it locally
 
-## 🛠️ Technical Architecture & Blueprints
-
-The **Developer Hub** inside the applet contains complete, heavily commented Kotlin source files that solve these problems natively on Android:
-
-### 1. `TouchPassThroughLayout.kt` (Dynamic Hit-Testing)
-A custom Android custom view layout container that overrides the touch dispatch pipeline. It intercepts coordinate touches and performs hit-testing against a register of rectangular translation bounds.
-* **Mechanism**: If `MotionEvent` coordinates lie outside the bounds of active translation cards, it returns `false`, signaling the Android UI subsystem to pass the event down to background applications.
-
-### 2. `FloatingOverlayService.kt` (Service & LayoutParams Manager)
-An Android background `Service` configuring the `WindowManager` to handle overlays without taking screen focus.
-* **Mechanism**: Leverages proper combinations of `FLAG_NOT_FOCUSABLE`, `FLAG_NOT_TOUCH_MODAL`, and dynamically toggles `FLAG_NOT_TOUCHABLE` whenever absolute touch-transparency is required by the user.
-
-### 3. `ScreenTranslatorAccessibilityService.kt` (Accessibility Nodes API)
-Retrieves text from active screen nodes using Android's `AccessibilityService` APIs (`AccessibilityNodeInfo`), allowing developers to query on-screen text dynamically and map coordinates without taking screenshots.
-
-### 4. `TranslationUXGuide.md`
-A comprehensive strategic guide detailing timing thresholds, animation easing parameters, design metrics, and target accessibility touch size specifications (48dp minimum) to maintain highly professional translation interfaces.
-
----
-
-## 📁 Repository Structure
+Requires Node.js 20 or later.
 
 ```bash
-├── src/
-│   ├── components/
-│   │   ├── AndroidPhone.tsx    # Implements device frame, touch-mapping vectors, and overlays
-│   │   └── DeveloperHub.tsx    # Manages Kotlin code viewer, copying utility, and tech analyses
-│   ├── App.tsx                 # Core UI dashboard, global states, and WindowManager simulators
-│   ├── data.ts                 # Hardcoded Kotlin blueprints, simulated app screens, and translation pairs
-│   ├── types.ts                # TypeScript types, language preferences, and visual definitions
-│   ├── index.css               # Styling entry point integrating Outfit typography and glass textures
-│   └── main.tsx                # React application bootstrapper
-├── package.json                # Project dependencies and script runner configuration
-├── tsconfig.json               # TypeScript compiler preferences
-└── vite.config.ts              # Vite bundler options and configurations
+git clone https://github.com/nimafadaei/holopass.git
+cd holopass
+npm install
+npm run dev
 ```
 
----
+Then open <http://localhost:3000>. Use `npm run lint` to check types and `npm run build` to create `dist/`.
 
-## 🚀 Local Development Setup
+## Project structure
 
-To run the simulator and edit code locally, ensure you have [Node.js](https://nodejs.org/) installed, and follow these simple steps:
+| Path | Purpose |
+| --- | --- |
+| `src/App.tsx` | Page layout and simulator controls |
+| `src/components/AndroidPhone.tsx` | Phone frame, overlays and touch map |
+| `src/components/DeveloperHub.tsx` | Kotlin sample viewer |
+| `src/data.ts` | Sample screens, translations and Kotlin code |
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/yourusername/holopass.git
-   cd holopass
-   ```
+Built with React 19, TypeScript, Vite and Tailwind CSS.
 
-2. **Install project dependencies:**
-   ```bash
-   npm install
-   ```
+## License
 
-3. **Start the local development server:**
-   ```bash
-   npm run dev
-   ```
-   *The server runs on [http://localhost:3000](http://localhost:3000).*
-
-4. **Compile the production-ready build:**
-   ```bash
-   npm run build
-   ```
-   *This compiles static, highly optimized production assets in the `dist/` directory.*
-
----
-
-## 📄 License & Contributing
-
-Contributions are highly welcome! Feel free to open bug reports, suggest UX improvements, or submit Pull Requests for more optimized Android Kotlin techniques.
-
-This project is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE) © [Nima Fadaei](https://nimaafadaei.ir)
