@@ -25,7 +25,7 @@ The samples are starting points and have not been built or tested as an Android 
 
 - `TouchPassThroughLayout` returns `false` from `dispatchTouchEvent` for touches outside the cards. In a full-screen overlay this does **not** hand the touch to the app below, because Android has already chosen the overlay's window as the target.
 - To let touches through, use one small window per card with `FLAG_NOT_TOUCH_MODAL`, or set `FLAG_NOT_TOUCHABLE` on the whole overlay.
-- From Android 12, touches that pass through another app's overlay are blocked if the overlay is too opaque. See [untrusted touch events](https://developer.android.com/about/versions/12/behavior-changes-all#untrusted-touch-events).
+- From Android 12, touches that pass through another app's overlay are blocked if the overlay is too opaque. See [untrusted touch events](https://developer.android.com/about/versions/12/behavior-changes-all#untrusted-touch-events-exceptions).
 
 ## Run it locally
 
